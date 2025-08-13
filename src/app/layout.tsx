@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import "./globals.css";
-import "./fonts.css";
+import "../styles/globals.css";
+import "../styles/fonts.css";
 
 export const metadata: Metadata = {
   title: "Create Next App",

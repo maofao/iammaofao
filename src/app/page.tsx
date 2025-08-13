@@ -8,25 +8,137 @@ export default function Home() {
   const { theme, isLoaded, changeTheme } = useTheme();
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+  const [cardTransforms, setCardTransforms] = useState<{ [key: number]: string }>({});
+  const animationFrameRef = useRef<number | undefined>(undefined);
 
   const currentTheme = themeConfig[theme];
 
-  // Отслеживание движения мыши
+  // Функция линейной интерполяции для плавной анимации
+  const lerp = (start: number, end: number, factor: number) => {
+    return start + (end - start) * factor;
+  };
+
+  // Плавное отслеживание движения мыши с throttling
   useEffect(() => {
+    let lastTime = 0;
+    const throttleDelay = 16; // ~60fps
+
     const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
+      const currentTime = Date.now();
+      
+      if (currentTime - lastTime >= throttleDelay) {
+        setMousePosition({ x: e.clientX, y: e.clientY });
+        lastTime = currentTime;
+      }
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
-  // Функция для расчета угла поворота карточки
+  // Плавная анимация карточек
+  useEffect(() => {
+    const animateCards = () => {
+      const newTransforms: { [key: number]: string } = {};
+      const lerpFactor = 0.1; // Коэффициент плавности (0.1 = очень плавно)
+      
+      // Обрабатываем коммерческие проекты (1-3)
+      for (let i = 1; i <= 3; i++) {
+        const currentTransform = cardTransforms[i] || 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)';
+        const targetTransform = getCardTransform(i);
+        
+        // Извлекаем текущие значения из строки transform
+        const currentMatch = currentTransform.match(/rotateX\(([-\d.]+)deg\) rotateY\(([-\d.]+)deg\) scale3d\(([\d.]+), [\d.]+, [\d.]+\) translateZ\(([-\d.]+)px\)/);
+        const targetMatch = targetTransform.match(/rotateX\(([-\d.]+)deg\) rotateY\(([-\d.]+)deg\) scale3d\(([\d.]+), [\d.]+, [\d.]+\) translateZ\(([-\d.]+)px\)/);
+        
+        if (currentMatch && targetMatch) {
+          const currentRotateX = parseFloat(currentMatch[1]);
+          const currentRotateY = parseFloat(currentMatch[2]);
+          const currentScale = parseFloat(currentMatch[3]);
+          const currentTranslateZ = parseFloat(currentMatch[4]);
+          
+          const targetRotateX = parseFloat(targetMatch[1]);
+          const targetRotateY = parseFloat(targetMatch[2]);
+          const targetScale = parseFloat(targetMatch[3]);
+          const targetTranslateZ = parseFloat(targetMatch[4]);
+          
+          // Применяем lerp к каждому значению
+          const smoothRotateX = lerp(currentRotateX, targetRotateX, lerpFactor);
+          const smoothRotateY = lerp(currentRotateY, targetRotateY, lerpFactor);
+          const smoothScale = lerp(currentScale, targetScale, lerpFactor);
+          const smoothTranslateZ = lerp(currentTranslateZ, targetTranslateZ, lerpFactor);
+          
+          newTransforms[i] = `perspective(1000px) rotateX(${smoothRotateX}deg) rotateY(${smoothRotateY}deg) scale3d(${smoothScale}, ${smoothScale}, ${smoothScale}) translateZ(${smoothTranslateZ}px)`;
+        } else {
+          newTransforms[i] = targetTransform;
+        }
+      }
+      
+      // Обрабатываем пет проекты (11-13)
+      for (let i = 11; i <= 13; i++) {
+        const currentTransform = cardTransforms[i] || 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)';
+        const targetTransform = getCardTransform(i);
+        
+        // Извлекаем текущие значения из строки transform
+        const currentMatch = currentTransform.match(/rotateX\(([-\d.]+)deg\) rotateY\(([-\d.]+)deg\) scale3d\(([\d.]+), [\d.]+, [\d.]+\) translateZ\(([-\d.]+)px\)/);
+        const targetMatch = targetTransform.match(/rotateX\(([-\d.]+)deg\) rotateY\(([-\d.]+)deg\) scale3d\(([\d.]+), [\d.]+, [\d.]+\) translateZ\(([-\d.]+)px\)/);
+        
+        if (currentMatch && targetMatch) {
+          const currentRotateX = parseFloat(currentMatch[1]);
+          const currentRotateY = parseFloat(currentMatch[2]);
+          const currentScale = parseFloat(currentMatch[3]);
+          const currentTranslateZ = parseFloat(currentMatch[4]);
+          
+          const targetRotateX = parseFloat(targetMatch[1]);
+          const targetRotateY = parseFloat(targetMatch[2]);
+          const targetScale = parseFloat(targetMatch[3]);
+          const targetTranslateZ = parseFloat(targetMatch[4]);
+          
+          // Применяем lerp к каждому значению
+          const smoothRotateX = lerp(currentRotateX, targetRotateX, lerpFactor);
+          const smoothRotateY = lerp(currentRotateY, targetRotateY, lerpFactor);
+          const smoothScale = lerp(currentScale, targetScale, lerpFactor);
+          const smoothTranslateZ = lerp(currentTranslateZ, targetTranslateZ, lerpFactor);
+          
+          newTransforms[i] = `perspective(1000px) rotateX(${smoothRotateX}deg) rotateY(${smoothRotateY}deg) scale3d(${smoothScale}, ${smoothScale}, ${smoothScale}) translateZ(${smoothTranslateZ}px)`;
+        } else {
+          newTransforms[i] = targetTransform;
+        }
+      }
+      
+      setCardTransforms(newTransforms);
+      animationFrameRef.current = requestAnimationFrame(animateCards);
+    };
+
+    if (hoveredCard !== null) {
+      animateCards();
+    } else {
+      // Плавно возвращаем карточки в исходное положение
+      const resetTransforms: { [key: number]: string } = {};
+      for (let i = 1; i <= 3; i++) {
+        resetTransforms[i] = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)';
+      }
+      for (let i = 11; i <= 13; i++) {
+        resetTransforms[i] = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)';
+      }
+      setCardTransforms(resetTransforms);
+    }
+
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
+  }, [mousePosition, hoveredCard, cardTransforms]);
+
+  // Улучшенная функция для расчета угла поворота карточки
   const getCardTransform = (cardIndex: number) => {
-    if (hoveredCard !== cardIndex) return '';
+    if (hoveredCard !== cardIndex) {
+      return 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+    }
     
     const card = document.getElementById(`card-${cardIndex}`);
-    if (!card) return '';
+    if (!card) return 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
     
     const rect = card.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
@@ -35,10 +147,21 @@ export default function Home() {
     const deltaX = mousePosition.x - centerX;
     const deltaY = mousePosition.y - centerY;
     
-    const rotateX = (deltaY / (rect.height / 2)) * -10;
-    const rotateY = (deltaX / (rect.width / 2)) * 10;
+    // Ограничиваем максимальные углы поворота для более естественного эффекта
+    const maxRotateX = 8;
+    const maxRotateY = 8;
     
-    return `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`;
+    // Используем более плавную функцию для расчета углов
+    const rotateX = Math.max(-maxRotateX, Math.min(maxRotateX, (deltaY / (rect.height / 2)) * -maxRotateX));
+    const rotateY = Math.max(-maxRotateY, Math.min(maxRotateY, (deltaX / (rect.width / 2)) * maxRotateY));
+    
+    // Добавляем небольшое увеличение при наведении
+    const scale = 1.02;
+    
+    // Добавляем небольшой сдвиг для более реалистичного эффекта
+    const translateZ = 10;
+    
+    return `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(${scale}, ${scale}, ${scale}) translateZ(${translateZ}px)`;
   };
 
   // Генерация случайных частиц для эффекта
@@ -150,10 +273,12 @@ export default function Home() {
                 >
                   <div 
                     id={`card-${project}`}
-                    className={`${currentTheme.cardBg} backdrop-blur-sm rounded-xl p-6 border ${currentTheme.border} ${currentTheme.borderHover} transition-all duration-500 hover:shadow-2xl relative overflow-hidden pokemon-card card-shadow glow-border`}
+                    className={`${currentTheme.cardBg} backdrop-blur-sm rounded-xl p-6 border ${currentTheme.border} ${currentTheme.borderHover} hover:shadow-2xl relative overflow-hidden pokemon-card card-shadow glow-border`}
                     style={{
-                      transform: getCardTransform(project),
+                      transform: cardTransforms[project] || 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)',
                       transformStyle: 'preserve-3d',
+                      willChange: 'transform',
+                      transition: 'box-shadow 0.3s ease, border-color 0.3s ease',
                     }}
                   >
                     {/* Частицы эффекта */}
@@ -220,10 +345,12 @@ export default function Home() {
                 >
                   <div 
                     id={`card-${project + 10}`}
-                    className={`${currentTheme.cardBg} backdrop-blur-sm rounded-xl p-6 border ${currentTheme.border} ${currentTheme.borderHover} transition-all duration-500 hover:shadow-2xl relative overflow-hidden pokemon-card card-shadow glow-border`}
+                    className={`${currentTheme.cardBg} backdrop-blur-sm rounded-xl p-6 border ${currentTheme.border} ${currentTheme.borderHover} hover:shadow-2xl relative overflow-hidden pokemon-card card-shadow glow-border`}
                     style={{
-                      transform: getCardTransform(project + 10),
+                      transform: cardTransforms[project + 10] || 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)',
                       transformStyle: 'preserve-3d',
+                      willChange: 'transform',
+                      transition: 'box-shadow 0.3s ease, border-color 0.3s ease',
                     }}
                   >
                     {/* Частицы эффекта */}

@@ -2,169 +2,20 @@
 
 import { useTheme } from '../hooks/useTheme';
 import { themeConfig } from '../config/theme';
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
+
+import { AnimatedCard } from '../components/AnimatedCard';
+import { MyStack } from '../components/MyStack';
 
 export default function Home() {
-  const { theme, isLoaded, changeTheme } = useTheme();
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
-  const [cardTransforms, setCardTransforms] = useState<{ [key: number]: string }>({});
-  const animationFrameRef = useRef<number | undefined>(undefined);
 
+  const { theme, isLoaded, changeTheme } = useTheme();
+  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
   const currentTheme = themeConfig[theme];
 
-  // Функция линейной интерполяции для плавной анимации
-  const lerp = (start: number, end: number, factor: number) => {
-    return start + (end - start) * factor;
-  };
 
-  // Плавное отслеживание движения мыши с throttling
-  useEffect(() => {
-    let lastTime = 0;
-    const throttleDelay = 16; // ~60fps
 
-    const handleMouseMove = (e: MouseEvent) => {
-      const currentTime = Date.now();
-      
-      if (currentTime - lastTime >= throttleDelay) {
-        setMousePosition({ x: e.clientX, y: e.clientY });
-        lastTime = currentTime;
-      }
-    };
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  // Плавная анимация карточек
-  useEffect(() => {
-    const animateCards = () => {
-      const newTransforms: { [key: number]: string } = {};
-      const lerpFactor = 0.1; // Коэффициент плавности (0.1 = очень плавно)
-      
-      // Обрабатываем коммерческие проекты (1-3)
-      for (let i = 1; i <= 3; i++) {
-        const currentTransform = cardTransforms[i] || 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)';
-        const targetTransform = getCardTransform(i);
-        
-        // Извлекаем текущие значения из строки transform
-        const currentMatch = currentTransform.match(/rotateX\(([-\d.]+)deg\) rotateY\(([-\d.]+)deg\) scale3d\(([\d.]+), [\d.]+, [\d.]+\) translateZ\(([-\d.]+)px\)/);
-        const targetMatch = targetTransform.match(/rotateX\(([-\d.]+)deg\) rotateY\(([-\d.]+)deg\) scale3d\(([\d.]+), [\d.]+, [\d.]+\) translateZ\(([-\d.]+)px\)/);
-        
-        if (currentMatch && targetMatch) {
-          const currentRotateX = parseFloat(currentMatch[1]);
-          const currentRotateY = parseFloat(currentMatch[2]);
-          const currentScale = parseFloat(currentMatch[3]);
-          const currentTranslateZ = parseFloat(currentMatch[4]);
-          
-          const targetRotateX = parseFloat(targetMatch[1]);
-          const targetRotateY = parseFloat(targetMatch[2]);
-          const targetScale = parseFloat(targetMatch[3]);
-          const targetTranslateZ = parseFloat(targetMatch[4]);
-          
-          // Применяем lerp к каждому значению
-          const smoothRotateX = lerp(currentRotateX, targetRotateX, lerpFactor);
-          const smoothRotateY = lerp(currentRotateY, targetRotateY, lerpFactor);
-          const smoothScale = lerp(currentScale, targetScale, lerpFactor);
-          const smoothTranslateZ = lerp(currentTranslateZ, targetTranslateZ, lerpFactor);
-          
-          newTransforms[i] = `perspective(1000px) rotateX(${smoothRotateX}deg) rotateY(${smoothRotateY}deg) scale3d(${smoothScale}, ${smoothScale}, ${smoothScale}) translateZ(${smoothTranslateZ}px)`;
-        } else {
-          newTransforms[i] = targetTransform;
-        }
-      }
-      
-      // Обрабатываем пет проекты (11-13)
-      for (let i = 11; i <= 13; i++) {
-        const currentTransform = cardTransforms[i] || 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)';
-        const targetTransform = getCardTransform(i);
-        
-        // Извлекаем текущие значения из строки transform
-        const currentMatch = currentTransform.match(/rotateX\(([-\d.]+)deg\) rotateY\(([-\d.]+)deg\) scale3d\(([\d.]+), [\d.]+, [\d.]+\) translateZ\(([-\d.]+)px\)/);
-        const targetMatch = targetTransform.match(/rotateX\(([-\d.]+)deg\) rotateY\(([-\d.]+)deg\) scale3d\(([\d.]+), [\d.]+, [\d.]+\) translateZ\(([-\d.]+)px\)/);
-        
-        if (currentMatch && targetMatch) {
-          const currentRotateX = parseFloat(currentMatch[1]);
-          const currentRotateY = parseFloat(currentMatch[2]);
-          const currentScale = parseFloat(currentMatch[3]);
-          const currentTranslateZ = parseFloat(currentMatch[4]);
-          
-          const targetRotateX = parseFloat(targetMatch[1]);
-          const targetRotateY = parseFloat(targetMatch[2]);
-          const targetScale = parseFloat(targetMatch[3]);
-          const targetTranslateZ = parseFloat(targetMatch[4]);
-          
-          // Применяем lerp к каждому значению
-          const smoothRotateX = lerp(currentRotateX, targetRotateX, lerpFactor);
-          const smoothRotateY = lerp(currentRotateY, targetRotateY, lerpFactor);
-          const smoothScale = lerp(currentScale, targetScale, lerpFactor);
-          const smoothTranslateZ = lerp(currentTranslateZ, targetTranslateZ, lerpFactor);
-          
-          newTransforms[i] = `perspective(1000px) rotateX(${smoothRotateX}deg) rotateY(${smoothRotateY}deg) scale3d(${smoothScale}, ${smoothScale}, ${smoothScale}) translateZ(${smoothTranslateZ}px)`;
-        } else {
-          newTransforms[i] = targetTransform;
-        }
-      }
-      
-      setCardTransforms(newTransforms);
-      animationFrameRef.current = requestAnimationFrame(animateCards);
-    };
-
-    if (hoveredCard !== null) {
-      animateCards();
-    } else {
-      // Плавно возвращаем карточки в исходное положение
-      const resetTransforms: { [key: number]: string } = {};
-      for (let i = 1; i <= 3; i++) {
-        resetTransforms[i] = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)';
-      }
-      for (let i = 11; i <= 13; i++) {
-        resetTransforms[i] = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)';
-      }
-      setCardTransforms(resetTransforms);
-    }
-
-    return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-    };
-  }, [mousePosition, hoveredCard, cardTransforms]);
-
-  // Улучшенная функция для расчета угла поворота карточки
-  const getCardTransform = (cardIndex: number) => {
-    if (hoveredCard !== cardIndex) {
-      return 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-    }
-    
-    const card = document.getElementById(`card-${cardIndex}`);
-    if (!card) return 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-    
-    const rect = card.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    
-    const deltaX = mousePosition.x - centerX;
-    const deltaY = mousePosition.y - centerY;
-    
-    // Ограничиваем максимальные углы поворота для более естественного эффекта
-    const maxRotateX = 8;
-    const maxRotateY = 8;
-    
-    // Используем более плавную функцию для расчета углов
-    const rotateX = Math.max(-maxRotateX, Math.min(maxRotateX, (deltaY / (rect.height / 2)) * -maxRotateX));
-    const rotateY = Math.max(-maxRotateY, Math.min(maxRotateY, (deltaX / (rect.width / 2)) * maxRotateY));
-    
-    // Добавляем небольшое увеличение при наведении
-    const scale = 1.02;
-    
-    // Добавляем небольшой сдвиг для более реалистичного эффекта
-    const translateZ = 10;
-    
-    return `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(${scale}, ${scale}, ${scale}) translateZ(${translateZ}px)`;
-  };
-
-  // Генерация случайных частиц для эффекта
+  
   const generateParticles = () => {
     return Array.from({ length: 5 }, (_, i) => (
       <div
@@ -238,6 +89,7 @@ export default function Home() {
       </div>
 
       <div className="container mx-auto px-4 py-8 relative z-10">
+
         {/* Header */}
         <header className="text-center mb-16">
           <div className={`transition-all duration-1000 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
@@ -252,6 +104,11 @@ export default function Home() {
           </div>
         </header>
 
+        {/* My Stack Section */}
+        <div className={`transition-all duration-1000 delay-200 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          <MyStack theme={theme} currentTheme={currentTheme} />
+        </div>
+
         {/* Main content */}
         <main className="space-y-20">
           {/* Commercial Projects Section */}
@@ -265,63 +122,47 @@ export default function Home() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {[1, 2, 3].map((project) => (
-                <div 
-                  key={project} 
-                  className="group relative perspective-1000"
-                  onMouseEnter={() => setHoveredCard(project)}
-                  onMouseLeave={() => setHoveredCard(null)}
+                <AnimatedCard
+                  key={project}
+                  cardIndex={project}
+                  theme={theme}
+                  currentTheme={currentTheme}
+                  hoveredCard={hoveredCard}
+                  setHoveredCard={setHoveredCard}
                 >
-                  <div 
-                    id={`card-${project}`}
-                    className={`${currentTheme.cardBg} backdrop-blur-sm rounded-xl p-6 border ${currentTheme.border} ${currentTheme.borderHover} hover:shadow-2xl relative overflow-hidden pokemon-card card-shadow glow-border`}
-                    style={{
-                      transform: cardTransforms[project] || 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)',
-                      transformStyle: 'preserve-3d',
-                      willChange: 'transform',
-                      transition: 'box-shadow 0.3s ease, border-color 0.3s ease',
-                    }}
-                  >
-                    {/* Частицы эффекта */}
-                    {generateParticles()}
-                    
-                    {/* Энергетическое поле */}
-                    <div className="energy-field"></div>
-                    
-                    {/* Магическое поле */}
-                    <div className="magic-field"></div>
-                    
-                    {/* Эффект переливания */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-pulse"></div>
-                    
-                    {/* Блики */}
-                    <div className="absolute -inset-1 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 transform -skew-x-12 animate-pulse"></div>
-                    
-                    {/* Голографический эффект */}
-                    <div className="holographic-effect"></div>
-                    
-                    <div className={`w-full h-48 bg-gradient-to-br ${theme === 'classic' ? 'from-red-900 to-blue-900' : 'from-gray-800 to-purple-900'} rounded-lg mb-4 flex items-center justify-center relative overflow-hidden floating-effect`}>
-                      {/* Дополнительные эффекты для изображения */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                      <div className="absolute inset-0 bg-gradient-to-tl from-transparent via-current/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-                      
-                      <div className="text-center relative z-10">
-                        <div className={`w-16 h-16 ${theme === 'classic' ? 'bg-red-500/20' : 'bg-purple-500/20'} rounded-full flex items-center justify-center mx-auto mb-3 transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg`}>
-                          <svg className={`w-8 h-8 ${theme === 'classic' ? 'text-red-400' : 'text-purple-400'} transition-all duration-300 group-hover:scale-110`} fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
-                          </svg>
-                        </div>
-                        <p className="text-gray-400 text-sm transition-all duration-300 group-hover:text-white">Проект {project}</p>
+                  {/* Частицы эффекта */}
+                  {generateParticles()}
+                  {/* Энергетическое поле */}
+                  <div className="energy-field"></div>
+                  {/* Магическое поле */}
+                  <div className="magic-field"></div>
+                  {/* Эффект переливания */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-pulse"></div>
+                  {/* Блики */}
+                  <div className="absolute -inset-1 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 transform -skew-x-12 animate-pulse"></div>
+                  {/* Голографический эффект */}
+                  <div className="holographic-effect"></div>
+                  <div className={`w-full h-48 bg-gradient-to-br ${theme === 'classic' ? 'from-red-900 to-blue-900' : 'from-gray-800 to-purple-900'} rounded-lg mb-4 flex items-center justify-center relative overflow-hidden floating-effect`}>
+                    {/* Дополнительные эффекты для изображения */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div className="absolute inset-0 bg-gradient-to-tl from-transparent via-current/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                    <div className="text-center relative z-10">
+                      <div className={`w-16 h-16 ${theme === 'classic' ? 'bg-red-500/20' : 'bg-purple-500/20'} rounded-full flex items-center justify-center mx-auto mb-3 transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg`}>
+                        <svg className={`w-8 h-8 ${theme === 'classic' ? 'text-red-400' : 'text-purple-400'} transition-all duration-300 group-hover:scale-110`} fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
+                        </svg>
                       </div>
-                    </div>
-                    <h3 className="text-xl font-semibold text-white mb-2 transition-all duration-300 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-gray-300">Название проекта {project}</h3>
-                    <p className="text-gray-400 mb-4 transition-all duration-300 group-hover:text-gray-300">Описание коммерческого проекта с использованием современных технологий и лучших практик разработки.</p>
-                    <div className="flex flex-wrap gap-2">
-                      <span className={`px-3 py-1 ${theme === 'classic' ? 'bg-red-500/20 text-red-300' : 'bg-purple-500/20 text-purple-300'} rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md`}>React</span>
-                      <span className="px-3 py-1 bg-blue-500/20 text-blue-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">TypeScript</span>
-                      <span className="px-3 py-1 bg-green-500/20 text-green-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">Node.js</span>
+                      <p className="text-gray-400 text-sm transition-all duration-300 group-hover:text-white">Проект {project}</p>
                     </div>
                   </div>
-                </div>
+                  <h3 className="text-xl font-semibold text-white mb-2 transition-all duration-300 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-gray-300">Название проекта {project}</h3>
+                  <p className="text-gray-400 mb-4 transition-all duration-300 group-hover:text-gray-300">Описание коммерческого проекта с использованием современных технологий и лучших практик разработки.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <span className={`px-3 py-1 ${theme === 'classic' ? 'bg-red-500/20 text-red-300' : 'bg-purple-500/20 text-purple-300'} rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md`}>React</span>
+                    <span className="px-3 py-1 bg-blue-500/20 text-blue-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">TypeScript</span>
+                    <span className="px-3 py-1 bg-green-500/20 text-green-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">Node.js</span>
+                  </div>
+                </AnimatedCard>
               ))}
             </div>
           </section>
@@ -337,63 +178,47 @@ export default function Home() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {[1, 2, 3].map((project) => (
-                <div 
-                  key={project} 
-                  className="group relative perspective-1000"
-                  onMouseEnter={() => setHoveredCard(project + 10)}
-                  onMouseLeave={() => setHoveredCard(null)}
+                <AnimatedCard
+                  key={project + 10}
+                  cardIndex={project + 10}
+                  theme={theme}
+                  currentTheme={currentTheme}
+                  hoveredCard={hoveredCard}
+                  setHoveredCard={setHoveredCard}
                 >
-                  <div 
-                    id={`card-${project + 10}`}
-                    className={`${currentTheme.cardBg} backdrop-blur-sm rounded-xl p-6 border ${currentTheme.border} ${currentTheme.borderHover} hover:shadow-2xl relative overflow-hidden pokemon-card card-shadow glow-border`}
-                    style={{
-                      transform: cardTransforms[project + 10] || 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)',
-                      transformStyle: 'preserve-3d',
-                      willChange: 'transform',
-                      transition: 'box-shadow 0.3s ease, border-color 0.3s ease',
-                    }}
-                  >
-                    {/* Частицы эффекта */}
-                    {generateParticles()}
-                    
-                    {/* Энергетическое поле */}
-                    <div className="energy-field"></div>
-                    
-                    {/* Магическое поле */}
-                    <div className="magic-field"></div>
-                    
-                    {/* Эффект переливания */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-pulse"></div>
-                    
-                    {/* Блики */}
-                    <div className="absolute -inset-1 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 transform -skew-x-12 animate-pulse"></div>
-                    
-                    {/* Голографический эффект */}
-                    <div className="holographic-effect"></div>
-                    
-                    <div className={`w-full h-48 bg-gradient-to-br ${theme === 'classic' ? 'from-blue-900 to-purple-900' : 'from-gray-900 to-black'} rounded-lg mb-4 flex items-center justify-center relative overflow-hidden floating-effect`}>
-                      {/* Дополнительные эффекты для изображения */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                      <div className="absolute inset-0 bg-gradient-to-tl from-transparent via-current/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-                      
-                      <div className="text-center relative z-10">
-                        <div className={`w-16 h-16 ${theme === 'classic' ? 'bg-blue-500/20' : 'bg-gray-500/20'} rounded-full flex items-center justify-center mx-auto mb-3 transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg`}>
-                          <svg className={`w-8 h-8 ${theme === 'classic' ? 'text-blue-400' : 'text-gray-400'} transition-all duration-300 group-hover:scale-110`} fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                          </svg>
-                        </div>
-                        <p className="text-gray-400 text-sm transition-all duration-300 group-hover:text-white">Пет проект {project}</p>
+                  {/* Частицы эффекта */}
+                  {generateParticles()}
+                  {/* Энергетическое поле */}
+                  <div className="energy-field"></div>
+                  {/* Магическое поле */}
+                  <div className="magic-field"></div>
+                  {/* Эффект переливания */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-pulse"></div>
+                  {/* Блики */}
+                  <div className="absolute -inset-1 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 transform -skew-x-12 animate-pulse"></div>
+                  {/* Голографический эффект */}
+                  <div className="holographic-effect"></div>
+                  <div className={`w-full h-48 bg-gradient-to-br ${theme === 'classic' ? 'from-blue-900 to-purple-900' : 'from-gray-900 to-black'} rounded-lg mb-4 flex items-center justify-center relative overflow-hidden floating-effect`}>
+                    {/* Дополнительные эффекты для изображения */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div className="absolute inset-0 bg-gradient-to-tl from-transparent via-current/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                    <div className="text-center relative z-10">
+                      <div className={`w-16 h-16 ${theme === 'classic' ? 'bg-blue-500/20' : 'bg-gray-500/20'} rounded-full flex items-center justify-center mx-auto mb-3 transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg`}>
+                        <svg className={`w-8 h-8 ${theme === 'classic' ? 'text-blue-400' : 'text-gray-400'} transition-all duration-300 group-hover:scale-110`} fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
                       </div>
-                    </div>
-                    <h3 className="text-xl font-semibold text-white mb-2 transition-all duration-300 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-gray-300">Название пет проекта {project}</h3>
-                    <p className="text-gray-400 mb-4 transition-all duration-300 group-hover:text-gray-300">Описание личного проекта, созданного для изучения новых технологий и реализации интересных идей.</p>
-                    <div className="flex flex-wrap gap-2">
-                      <span className="px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">Vue.js</span>
-                      <span className="px-3 py-1 bg-yellow-500/20 text-yellow-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">JavaScript</span>
-                      <span className="px-3 py-1 bg-pink-500/20 text-pink-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">Three.js</span>
+                      <p className="text-gray-400 text-sm transition-all duration-300 group-hover:text-white">Пет проект {project}</p>
                     </div>
                   </div>
-                </div>
+                  <h3 className="text-xl font-semibold text-white mb-2 transition-all duration-300 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-gray-300">Название пет проекта {project}</h3>
+                  <p className="text-gray-400 mb-4 transition-all duration-300 group-hover:text-gray-300">Описание личного проекта, созданного для изучения новых технологий и реализации интересных идей.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <span className="px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">Vue.js</span>
+                    <span className="px-3 py-1 bg-yellow-500/20 text-yellow-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">JavaScript</span>
+                    <span className="px-3 py-1 bg-pink-500/20 text-pink-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">Three.js</span>
+                  </div>
+                </AnimatedCard>
               ))}
             </div>
           </section>

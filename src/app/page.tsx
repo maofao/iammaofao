@@ -2,7 +2,9 @@
 
 import { useTheme } from '../hooks/useTheme';
 import { themeConfig } from '../config/theme';
+
 import { useState } from 'react';
+import Image from 'next/image';
 
 import { AnimatedCard } from '../components/AnimatedCard';
 import { MyStack } from '../components/MyStack';
@@ -120,50 +122,79 @@ export default function Home() {
               <p className="text-gray-300 text-lg">Мои работы для реальных клиентов</p>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[1, 2, 3].map((project) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Первый коммерческий проект */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => window.open('https://terminal-trading.com/', '_blank')}
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') window.open('https://terminal-trading.com/', '_blank'); }}
+                style={{ cursor: 'pointer' }}
+              >
                 <AnimatedCard
-                  key={project}
-                  cardIndex={project}
+                  key={1}
+                  cardIndex={1}
                   theme={theme}
                   currentTheme={currentTheme}
                   hoveredCard={hoveredCard}
                   setHoveredCard={setHoveredCard}
                 >
-                  {/* Частицы эффекта */}
                   {generateParticles()}
-                  {/* Энергетическое поле */}
                   <div className="energy-field"></div>
-                  {/* Магическое поле */}
                   <div className="magic-field"></div>
-                  {/* Эффект переливания */}
                   <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-pulse"></div>
-                  {/* Блики */}
                   <div className="absolute -inset-1 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 transform -skew-x-12 animate-pulse"></div>
-                  {/* Голографический эффект */}
                   <div className="holographic-effect"></div>
                   <div className={`w-full h-48 bg-gradient-to-br ${theme === 'classic' ? 'from-red-900 to-blue-900' : 'from-gray-800 to-purple-900'} rounded-lg mb-4 flex items-center justify-center relative overflow-hidden floating-effect`}>
-                    {/* Дополнительные эффекты для изображения */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    <div className="absolute inset-0 bg-gradient-to-tl from-transparent via-current/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-                    <div className="text-center relative z-10">
-                      <div className={`w-16 h-16 ${theme === 'classic' ? 'bg-red-500/20' : 'bg-purple-500/20'} rounded-full flex items-center justify-center mx-auto mb-3 transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg`}>
-                        <svg className={`w-8 h-8 ${theme === 'classic' ? 'text-red-400' : 'text-purple-400'} transition-all duration-300 group-hover:scale-110`} fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
-                        </svg>
-                      </div>
-                      <p className="text-gray-400 text-sm transition-all duration-300 group-hover:text-white">Проект {project}</p>
-                    </div>
+                    <Image
+                      src="/mockup.jpg"
+                      alt="Terminal"
+                      width={700}
+                      height={120}
+                      className="object-contain rounded-xl shadow-lg"
+                    />
                   </div>
-                  <h3 className="text-xl font-semibold text-white mb-2 transition-all duration-300 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-gray-300">Название проекта {project}</h3>
-                  <p className="text-gray-400 mb-4 transition-all duration-300 group-hover:text-gray-300">Описание коммерческого проекта с использованием современных технологий и лучших практик разработки.</p>
+                  <h3 className="text-xl font-semibold text-white mb-2 transition-all duration-300 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-gray-300">Terminal</h3>
+                  <p className="text-gray-400 mb-4 transition-all duration-300 group-hover:text-gray-300">Нажми на меня если интересно.</p>
                   <div className="flex flex-wrap gap-2">
                     <span className={`px-3 py-1 ${theme === 'classic' ? 'bg-red-500/20 text-red-300' : 'bg-purple-500/20 text-purple-300'} rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md`}>React</span>
                     <span className="px-3 py-1 bg-blue-500/20 text-blue-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">TypeScript</span>
-                    <span className="px-3 py-1 bg-green-500/20 text-green-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">Node.js</span>
+                    <span className="px-3 py-1 bg-green-500/20 text-green-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">Next JS</span>
                   </div>
                 </AnimatedCard>
-              ))}
+              </div>
+              {/* Второй коммерческий проект */}
+              <AnimatedCard
+                key={2}
+                cardIndex={2}
+                theme={theme}
+                currentTheme={currentTheme}
+                hoveredCard={hoveredCard}
+                setHoveredCard={setHoveredCard}
+              >
+                {generateParticles()}
+                <div className="energy-field"></div>
+                <div className="magic-field"></div>
+                <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-pulse"></div>
+                <div className="absolute -inset-1 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 transform -skew-x-12 animate-pulse"></div>
+                <div className="holographic-effect"></div>
+                <div className={`w-full h-48 bg-gradient-to-br ${theme === 'classic' ? 'from-red-900 to-blue-900' : 'from-gray-800 to-purple-900'} rounded-lg mb-4 flex items-center justify-center relative overflow-hidden floating-effect`}>
+                  <Image
+                    src="/rgs.png"
+                    alt="Web Project"
+                    width={700}
+                    height={120}
+                    className="object-contain rounded-xl shadow-lg"
+                  />
+                </div>
+                <h3 className="text-xl font-semibold text-white mb-2 transition-all duration-300 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-gray-300">Самописная-ERP</h3>
+                <p className="text-gray-400 mb-4 transition-all duration-300 group-hover:text-gray-300">Админ панель и различные реестры</p>
+                <div className="flex flex-wrap gap-2">
+                  <span className={`px-3 py-1 ${theme === 'classic' ? 'bg-red-500/20 text-red-300' : 'bg-purple-500/20 text-purple-300'} rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md`}>React</span>
+                  <span className="px-3 py-1 bg-blue-500/20 text-blue-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">TypeScript</span>
+                  <span className="px-3 py-1 bg-green-500/20 text-green-300 rounded-full text-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">Node.js</span>
+                </div>
+              </AnimatedCard>
             </div>
           </section>
 
@@ -251,7 +282,7 @@ export default function Home() {
         <footer className={`text-center mt-20 transition-all duration-1000 delay-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           <div className={`w-16 h-1 bg-gradient-to-r ${currentTheme.gradient} mx-auto mb-6`}></div>
           <p className="text-gray-400">
-            © 2024 Mao Fao. Создано с паучьей ловкостью и веб-магией 🕷️
+            © 2025 Mao Fao
           </p>
         </footer>
       </div>

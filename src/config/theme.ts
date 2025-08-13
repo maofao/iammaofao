@@ -18,7 +18,7 @@ export const themeConfig = {
     buttonSecondary: 'border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-white',
     cardBg: 'bg-black/30',
     gradient: 'from-red-500 to-blue-500',
-    description: 'Добро пожаловать в мой цифровой мир! Я веб-разработчик, который создает удивительные веб-приложения с паучьей ловкостью и скоростью.'
+    description: 'Добро пожаловать в мой цифровой мир! Я веб-разработчик, который создает удивительные веб-приложения.'
   },
   symbiote: {
     background: 'bg-gradient-to-br from-gray-900 via-black to-purple-900',
@@ -31,7 +31,7 @@ export const themeConfig = {
     buttonSecondary: 'border-gray-500 text-gray-300 hover:bg-gray-500 hover:text-white',
     cardBg: 'bg-black/50',
     gradient: 'from-purple-500 to-gray-500',
-    description: 'Добро пожаловать в темную сторону веб-разработки! Я создаю мощные приложения с силой симбиота и темной магией кода.'
+    description: 'Добро пожаловать в темную сторону веб-разработки!.'
   }
 } as const;
 

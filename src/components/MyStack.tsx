@@ -135,9 +135,29 @@ export const MyStack: React.FC<MyStackProps> = ({ currentTheme, theme }) => {
       <div className="flex flex-wrap justify-center gap-4">
         {stack.map((item) => (
           <div key={item.name} className="flex flex-col items-center min-w-[120px]">
-            {/* PNG ICON ROUTE: вставьте сюда <img src={...} alt={item.name} className="w-10 h-10 mb-2" /> */}
             <div className="w-12 h-12 mb-2 flex items-center justify-center rounded-full bg-white/10 border border-white/20 shadow-inner">
               {/* PNG ICON HERE */}
+              {item.name === 'React' && (
+                <img src="/react.png" alt="React" className="w-10 h-10" />
+              )}
+              {item.name === 'Webpack' && (
+                <img src="/web.png" alt="Webpack" className="w-10 h-10" />
+              )}
+              {item.name === 'Next.js' && (
+                <img src="/nex.png" alt="Next.js" className="w-10 h-10" />
+              )}
+              {item.name === 'Tailwind CSS' && (
+                <img src="/tal.png" alt="Tailwind CSS" className="w-10 h-10" />
+              )}
+              {item.name === 'Python' && (
+                <img src="/pyt.png" alt="Python" className="w-10 h-10" />
+              )}
+              {item.name === 'Node.js' && (
+                <img src="/node.png" alt="Node.js" className="w-10 h-10" />
+              )}
+              {item.name === 'Git' && (
+                <img src="/git.png" alt="Git" className="w-10 h-10" />
+              )}
             </div>
             <button
               type="button"
